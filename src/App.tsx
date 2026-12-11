@@ -1,9 +1,6 @@
-import { NavLink, Route, Routes } from 'react-router'
+import { NavLink } from 'react-router'
 import styled from 'styled-components'
-import About from './pages/About'
-import Contacts from './pages/Contacts'
-import Form from './pages/Form'
-import Portfolio from './pages/Portfolio'
+import Router from './Router/Router'
 
 function App() {
     return (
@@ -17,12 +14,7 @@ function App() {
                 <StyledNavLink to="/contacts">Контакты</StyledNavLink>
             </Nav>
             <ContentBlock>
-                <Routes>
-                    <Route path="/" element={<About />} />
-                    <Route path="/portfolio" element={<Portfolio />} />
-                    <Route path="/form" element={<Form />} />
-                    <Route path="/contacts" element={<Contacts />} />
-                </Routes>
+                <Router />
             </ContentBlock>
         </>
     )
