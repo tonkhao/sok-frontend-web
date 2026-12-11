@@ -5,11 +5,11 @@ import AppThemeProvider from './AppThemeProvider.tsx'
 import { BrowserRouter } from 'react-router'
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <AppThemeProvider>
-        <App />
-      </AppThemeProvider>
-    </BrowserRouter>
-  </StrictMode>,
+    <StrictMode>
+        <BrowserRouter>
+            <AppThemeProvider>
+                <App />
+            </AppThemeProvider>
+        </BrowserRouter>
+    </StrictMode>,
 )
