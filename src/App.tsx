@@ -1,24 +1,28 @@
-import { Link } from 'react-router'
+import { NavLink, Route, Routes } from 'react-router'
+import styled from 'styled-components'
 import About from './pages/About'
 import Contacts from './pages/Contacts'
 import Form from './pages/Form'
 import Portfolio from './pages/Portfolio'
-import styled from 'styled-components'
 
 function App() {
     return (
         <>
             <Nav>
-                <Link to="/">О нас</Link>
-                <Link to="/portfolio">Услуги</Link>
-                <Link to="/form">Контакты</Link>
-                <Link to="/contacts">Контакты</Link>
+                <StyledNavLink to="/" end>
+                    О нас
+                </StyledNavLink>
+                <StyledNavLink to="/portfolio">Услуги</StyledNavLink>
+                <StyledNavLink to="/form">Заявка</StyledNavLink>
+                <StyledNavLink to="/contacts">Контакты</StyledNavLink>
             </Nav>
             <ContentBlock>
-                <About />
-                <Portfolio />
-                <Form />
-                <Contacts />
+                <Routes>
+                    <Route path="/" element={<About />} />
+                    <Route path="/portfolio" element={<Portfolio />} />
+                    <Route path="/form" element={<Form />} />
+                    <Route path="/contacts" element={<Contacts />} />
+                </Routes>
             </ContentBlock>
         </>
     )
@@ -26,10 +30,22 @@ function App() {
 
 export default App
 
-const Nav = styled('div')`
+const Nav = styled.div`
+    display: flex;
+    gap: 16px;
     background: silver;
     padding: 20px;
     border: 1px solid red;
+`
+
+const StyledNavLink = styled(NavLink)`
+    color: inherit;
+    text-decoration: none;
+
+    &.active {
+        font-weight: 700;
+        text-decoration: underline;
+    }
 `
 
 const ContentBlock = styled.div`
