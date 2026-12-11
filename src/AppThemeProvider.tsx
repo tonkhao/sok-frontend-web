@@ -12,7 +12,8 @@ function AppThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(darkModeQuery)
-    const handleChange = (event: MediaQueryListEvent) => setIsDark(event.matches)
+    const handleChange = (event: MediaQueryListEvent) =>
+      setIsDark(event.matches)
 
     mediaQuery.addEventListener('change', handleChange)
     return () => mediaQuery.removeEventListener('change', handleChange)
