@@ -11,7 +11,8 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
     { to: '/', label: 'О нас', end: true },
-    { to: '/portfolio', label: 'Услуги' },
+    { to: '/services', label: 'Услуги' },
+    { to: '/portfolio', label: 'Портфолио' },
     { to: '/form', label: 'Заявка' },
     { to: '/contacts', label: 'Контакты' },
 ]

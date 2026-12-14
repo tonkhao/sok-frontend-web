@@ -1,7 +1,7 @@
 function Portfolio() {
     return (
         <section id="portfolio">
-            <h2>Portfolio</h2>
+            <h2>Наши работы</h2>
         </section>
     )
 }
