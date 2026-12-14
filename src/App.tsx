@@ -1,13 +1,19 @@
+import { useLocation } from 'react-router'
 import styled from 'styled-components'
 import Header from './components/Header'
+import PageTransition from './components/PageTransition'
 import Router from './Router/Router'
 
 function App() {
+    const location = useLocation()
+
     return (
         <>
             <Header />
             <ContentBlock>
-                <Router />
+                <PageTransition>
+                    <Router location={location} />
+                </PageTransition>
             </ContentBlock>
         </>
     )
@@ -16,7 +22,5 @@ function App() {
 export default App
 
 const ContentBlock = styled.main`
-    display: grid;
-    gap: 32px;
     padding: 32px 0;
 `

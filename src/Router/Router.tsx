@@ -1,12 +1,17 @@
-import { Route, Routes } from 'react-router'
+import { Route, Routes, type Location } from 'react-router'
 import About from '../pages/About'
 import Contacts from '../pages/Contacts'
 import Form from '../pages/Form'
 import Portfolio from '../pages/Portfolio'
 
-function Router() {
+interface RouterProps {
+    // Передаём location явно, чтобы exit-анимации показывали старый экран.
+    location: Location
+}
+
+function Router({ location }: RouterProps) {
     return (
-        <Routes>
+        <Routes location={location}>
             <Route path="/" element={<About />} />
             <Route path="/portfolio" element={<Portfolio />} />
             <Route path="/form" element={<Form />} />
