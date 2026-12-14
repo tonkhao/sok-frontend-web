@@ -8,4 +8,11 @@ export default defineConfig({
         apply: 'serve',
     },
     plugins: [react()],
+    server: {
+        // Стартовый порт dev-сервера.
+        port: 5173,
+        // Если 5173 занят — Vite автоматически попробует 5174, 5175 и т.д.
+        // strictPort: true заставил бы упасть с ошибкой вместо перехода на следующий порт.
+        strictPort: false,
+    },
 })
