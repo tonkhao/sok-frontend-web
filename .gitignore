@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Локальные материалы бренда (брендбук и т.п.) — не коммитим
+docs/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
