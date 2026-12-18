@@ -12,11 +12,25 @@ interface PageTransitionProps {
     children: ReactNode
 }
 
+// Тестовые слайды для параллакса: Vite жадно импортирует фото из
+// src/assets/img и отдаёт их как URL. Браузер скачивает только те картинки,
+// что реально попали в разметку, — остальные остаются просто ссылками.
+const slideModules = import.meta.glob('../assets/img/*.jpg', {
+    eager: true,
+    import: 'default',
+}) as Record<string, string>
+
+const SLIDE_IMAGES: string[] = Object.entries(slideModules)
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([, url]) => url)
+
 // Амплитуда сдвига слоёв: чем «глубже» слой, тем сильнее он двигается,
 // так при смене экранов возникает ощущение параллакса.
 const BACK_DISTANCE = 96
-const MID_DISTANCE = 52
 const CONTENT_DISTANCE = 20
+
+// Брейкпоинт колонок: ниже него фото переносится под текст.
+const MOBILE_MAX = 768
 
 const sceneVariants = (reduced: boolean): Variants => ({
     initial: {},
@@ -56,10 +70,26 @@ const contentVariants = (reduced: boolean): Variants => ({
     },
 })
 
+// Стабильно подбираем фото под маршрут: у каждой страницы свой фон,
+// но при возврате на неё картинка та же, без «дрожания» слоя.
+const pickSlide = (pathname: string): string => {
+    if (SLIDE_IMAGES.length === 0) {
+        return ''
+    }
+
+    let hash = 0
+    for (let index = 0; index < pathname.length; index += 1) {
+        hash = (hash * 31 + pathname.charCodeAt(index)) >>> 0
+    }
+
+    return SLIDE_IMAGES[hash % SLIDE_IMAGES.length]
+}
+
 function PageTransition({ children }: PageTransitionProps) {
     const { pathname } = useLocation()
     const prefersReducedMotion = useReducedMotion()
     const reduced = prefersReducedMotion ?? false
+    const slide = pickSlide(pathname)
 
     return (
         <Stage>
@@ -72,14 +102,14 @@ function PageTransition({ children }: PageTransitionProps) {
                     exit="exit"
                 >
                     {/* Временные подкладки вместо будущей графики: замените на
-                        <img>/фон, сохранив variants для параллакса. */}
+                        <img>/фон, сохранив variants для параллакса.
+                        (Сделано: слои рендерят реальные фото из src/assets/img.) */}
                     <LayerBack
                         aria-hidden
+                        alt=""
+                        decoding="async"
+                        src={slide}
                         variants={layerVariants(reduced, BACK_DISTANCE)}
-                    />
-                    <LayerMid
-                        aria-hidden
-                        variants={layerVariants(reduced, MID_DISTANCE)}
                     />
                     <Content variants={contentVariants(reduced)}>
                         {children}
@@ -102,44 +132,48 @@ const Stage = styled.div`
 const Scene = styled(motion.div)`
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
     gap: 32px;
     min-height: 50vh;
+
+    @media (max-width: ${MOBILE_MAX}px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
 `
 
 const Content = styled(motion.div)`
     position: relative;
+    grid-column: 1;
+    grid-row: 1;
     z-index: 1;
     display: grid;
+    align-content: start;
     gap: 32px;
 `
 
-const LayerBack = styled(motion.div)`
-    position: absolute;
-    top: -6%;
-    right: -8%;
+// Фото занимает правую колонку и не пересекается с текстом.
+// object-fit: cover растягивает его на всю ячейку, а параллакс при смене
+// страниц задаётся теми же variants, что и раньше.
+const LayerBack = styled(motion.img)`
+    grid-column: 2;
+    grid-row: 1;
     z-index: 0;
-    width: clamp(240px, 42vw, 520px);
-    aspect-ratio: 16 / 10;
-    border: 1px solid ${({ theme }) => theme.colors.line};
-    border-radius: 28px;
-    background-color: ${({ theme }) => theme.colors.surface};
-    background-image: repeating-linear-gradient(
-        135deg,
-        ${({ theme }) => theme.colors.line} 0 1px,
-        transparent 1px 18px
-    );
-    pointer-events: none;
-`
-
-const LayerMid = styled(motion.div)`
-    position: absolute;
-    bottom: -8%;
-    left: -6%;
-    z-index: 0;
-    width: clamp(160px, 28vw, 300px);
-    aspect-ratio: 4 / 3;
-    border: 1.5px dashed ${({ theme }) => theme.colors.accentBorder};
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: clamp(260px, 40vh, 460px);
+    object-fit: cover;
     border-radius: 24px;
-    background: ${({ theme }) => theme.colors.accentSoft};
+    box-shadow: ${({ theme }) => theme.colors.shadow};
     pointer-events: none;
+    user-select: none;
+
+    @media (max-width: ${MOBILE_MAX}px) {
+        grid-column: 1;
+        grid-row: 2;
+        height: auto;
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+    }
 `
