@@ -8,6 +8,12 @@
         "allowArbitraryExtensions": true,
         "skipLibCheck": true,
 
+        /* Локальный UI-кит рядом: подключаем его исходники по path-алиасу.
+           (paths без baseUrl резолвятся относительно этого tsconfig.) */
+        "paths": {
+            "@tonkhao/ui-kit": ["../ui-kit/src/index.ts"]
+        },
+
         /* Bundler mode */
         "moduleResolution": "bundler",
         "allowImportingTsExtensions": true,
